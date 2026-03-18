@@ -1,5 +1,5 @@
 import process from 'node:process';
-import { cancel, intro, isCancel, log, outro, select } from '@clack/prompts';
+import { autocomplete, cancel, intro, isCancel, log, outro, select } from '@clack/prompts';
 import { DEFAULT_OUTPUT, writeSelectionConfig } from './config.js';
 import { loadCatalog } from './pricing.js';
 
@@ -133,12 +133,20 @@ async function promptForProvider(providers) {
 }
 
 async function promptForModel(provider) {
-  const answer = await select({
+  const answer = await autocomplete({
     message: 'Select a model',
+    placeholder: 'Type to filter models',
     options: provider.models.map((model) => ({
       value: model.value,
       label: model.label
-    }))
+    })),
+    filter: (search, option) => filterModels([option], search).length > 0,
+    validate: (value) => {
+      if (!value) {
+        return 'Pick a model from the filtered list.';
+      }
+      return undefined;
+    }
   });
 
   if (isCancel(answer)) {
@@ -148,6 +156,20 @@ async function promptForModel(provider) {
 
   return answer;
 }
+
+function filterModels(models, keyword) {
+  const normalizedKeyword = keyword.trim().toLowerCase();
+  if (!normalizedKeyword) {
+    return models;
+  }
+
+  return models.filter((model) => {
+    const haystack = `${model.value} ${model.label}`.toLowerCase();
+    return haystack.includes(normalizedKeyword);
+  });
+}
+
+export { filterModels };
 
 function validateProvider(providerMap, provider) {
   if (providerMap.has(provider)) {
