@@ -1,0 +1,19 @@
+{
+  "name": "switch-nanobot-model",
+  "version": "0.1.0",
+  "description": "Vite-style provider/model selector for Nanobot scaffolding",
+  "type": "module",
+  "bin": {
+    "switch-nanobot-model": "./bin/switch-nanobot-model.js"
+  },
+  "scripts": {
+    "start": "node ./bin/switch-nanobot-model.js",
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@clack/prompts": "^1.1.0"
+  }
+}
